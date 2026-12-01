@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>As Quatro Portas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: aventura cinematográfica, misteriosa e animada, para 11-14 anos
+   IDEA: um corredor com quatro portas trancadas; as chaves estão nas situações do dia a dia
+   PICTURE: a carta da situação no centro e as quatro portas com cadeados dourados embaixo
+   COLOUR and TYPE: azul-marinho profundo, dourado e luz quente; Cinzel nos títulos, Nunito no texto
+   LAYOUT: uma tela por vez; no jogo, carta em cima, portas embaixo, retorno logo abaixo da carta */
+:root{--bg:#07132a;--bg2:#0d2148;--ink:#eef2fa;--soft:#aeb9d3;--gold:#e0b65a;--gold2:#fff0c2;--ok:#9fe3c8;--hm:#ffc2ad;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#17336b 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em;color:var(--gold2)}
+h1{font-size:clamp(34px,7vw,56px);letter-spacing:.02em}
+h2{font-size:clamp(24px,4.5vw,36px)}
+p{margin:0 0 1em}
+.screen{display:none;min-height:100vh;padding:clamp(24px,4vw,48px) max(5vw,16px) 80px;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.screen.on{display:flex;animation:fade .7s ease}
+.wrap{max-width:760px;width:100%}
+.btn{font:800 16px/1 Nunito,sans-serif;letter-spacing:.06em;color:#1b1203;background:linear-gradient(180deg,#ffe29a,var(--gold));border:0;border-radius:999px;padding:15px 26px;min-height:50px;cursor:pointer;box-shadow:0 0 0 1px #ffeab0 inset,0 8px 30px rgba(224,182,90,.3);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--gold2);box-shadow:0 0 0 1.5px var(--gold) inset}
+.btn:focus-visible,.door:focus-visible,.mute:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.lead{font-size:clamp(18px,2.4vw,21px)}
+.muted{color:var(--soft)}
+.mute{position:fixed;bottom:12px;right:12px;z-index:30;width:44px;height:44px;display:grid;place-items:center;background:rgba(7,19,42,.8);color:var(--gold2);border:1px solid rgba(224,182,90,.5);border-radius:50%;padding:0;cursor:pointer}
+.mute svg{width:20px;height:20px}
+.mute .x{display:none}.mute[aria-pressed=true] .x{display:block}.mute[aria-pressed=true] .w{display:none}
+/* portas */
+.hall{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2.2vw,24px);perspective:900px}
+.door{position:relative;aspect-ratio:3/4.4;border:0;padding:0;background:none;cursor:pointer;color:inherit;font:inherit}
+.door[disabled]{cursor:default}
+.frame{position:absolute;inset:0;border-radius:999px 999px 6px 6px;padding:6px;background:linear-gradient(180deg,#f3d28a,#8a6420);box-shadow:0 12px 34px rgba(0,0,0,.55);transition:box-shadow .3s}
+.light{position:absolute;inset:6px;border-radius:999px 999px 3px 3px;background:radial-gradient(ellipse at 50% 40%,#fff6d8,#e8b752 45%,#5a3a0a 100%)}
+.leaf{position:absolute;inset:6px;border-radius:999px 999px 3px 3px;background:linear-gradient(90deg,#0f2550,#1b3a78 50%,#0f2550);transform-origin:left center;transition:transform 1.3s cubic-bezier(.6,.05,.25,1);box-shadow:inset 0 0 0 2px rgba(224,182,90,.35);display:flex;align-items:center;justify-content:center}
+.leaf::before{content:"";position:absolute;left:14%;right:14%;top:16%;height:28%;border:1.5px solid rgba(224,182,90,.35);border-radius:999px 999px 6px 6px}
+.lock{position:relative;z-index:1;width:40%;margin-top:18%}
+.lock .shackle{transition:transform .5s;transform-origin:70% 100%}
+.door.full .shackle{transform:translateY(-14px) rotate(25deg)}
+.door.open .leaf{transform:rotateY(-105deg)}
+.door.open .lock{opacity:0;transition:opacity .3s .2s}
+.door:not([disabled]):hover .frame{box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 26px rgba(224,182,90,.55)}
+.door.pick .frame{animation:glow 1s ease-in-out 2}
+.door.no .frame{animation:shake .45s}
+.keys{position:absolute;left:0;right:0;top:calc(100% + 8px);display:flex;justify-content:center;gap:6px}
+.keys i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--gold);display:block}
+.keys i.on{background:var(--gold);box-shadow:0 0 10px rgba(224,182,90,.8)}
+.dname{position:absolute;left:-4px;right:-4px;top:calc(100% + 28px);font:800 12px/1.2 Nunito,sans-serif;letter-spacing:.06em;color:var(--gold2)}
+.dsub{display:block;font-weight:600;letter-spacing:0;color:var(--soft);font-size:12px;margin-top:3px}
+.hall.intro{max-width:520px;margin:0 auto 100px}
+.hall.game{margin:20px auto 96px}
+/* carta */
+.cardx{position:relative;background:linear-gradient(180deg,#fff8e6,#f1ddae);color:#2a1d07;border-radius:16px;padding:clamp(22px,4vw,34px);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 6px rgba(224,182,90,.25);text-align:left;font-size:clamp(19px,2.6vw,23px);line-height:1.45;font-weight:600;min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.cardx.in{animation:deal .55s ease}
+.cardx small{display:block;font:800 13px Nunito,sans-serif;letter-spacing:.1em;color:#8a6420;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:36px;margin-bottom:14px;font-weight:700;color:var(--soft);font-size:15px}
+.score{display:flex;gap:10px}
+.score span{border:1.5px solid rgba(174,185,211,.4);border-radius:999px;padding:5px 12px;color:var(--ink)}
+.score span.turn{border-color:var(--gold);color:var(--gold2);box-shadow:0 0 14px rgba(224,182,90,.35)}
+.ask{margin:16px 0 4px;font-weight:800;color:var(--gold2)}
+.fb{display:none;margin-top:16px;text-align:left;padding:18px;border-radius:14px;background:rgba(224,182,90,.1);border:1px solid rgba(224,182,90,.45)}
+.fb.on{display:block;animation:fade .45s}
+.fb .head{font-weight:800;font-size:20px;line-height:1.3;color:var(--gold2);margin-bottom:8px}
+.fb p{margin:0 0 10px}
+.fb .btns{justify-content:flex-start;margin-top:12px}
+.fb .btn{padding:12px 18px;min-height:46px;font-size:14px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.final .wrap{position:relative;z-index:6}
+.trophy{font-size:64px;line-height:1;color:var(--gold);margin:0 0 6px;text-shadow:0 0 30px rgba(224,182,90,.8);animation:bounce 1.6s ease-in-out infinite}
+.final h1{animation:pulse 2.4s ease-in-out infinite}
+.endhall{max-width:620px;margin:26px auto 100px}
+.endhall .door{cursor:default}
+.endhall .door .frame{animation:glow 2s ease-in-out infinite}
+.endhall .keys i{background:var(--gold)}
+.winner{font-family:Cinzel,serif;font-weight:800;font-size:clamp(24px,4vw,32px);color:var(--gold2);margin:0 0 18px;animation:rise .8s .6s both}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.08)}}
+@keyframes pulse{0%,100%{text-shadow:0 0 0 rgba(224,182,90,0)}50%{text-shadow:0 0 24px rgba(224,182,90,.7)}}
+.panel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,20,.8);backdrop-filter:blur(4px)}
+.panel.on{display:flex;animation:fade .35s}
+.letter{width:100%;max-width:520px;text-align:center;color:#2a1d07;background:linear-gradient(180deg,#fff8e6,#f1ddae);border-radius:10px;padding:clamp(26px,5vw,40px);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 6px rgba(224,182,90,.3);animation:unfold .8s ease}
+.letter .seal{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e3564b,#9a2a22);display:grid;place-items:center;color:#ffe2dc;font:800 22px Cinzel,serif;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.letter h3{font:800 clamp(22px,4vw,28px)/1.15 Cinzel,Georgia,serif;color:#5b4210;margin:0 0 14px;text-wrap:balance}
+.letter p{font-size:clamp(18px,2.6vw,21px);line-height:1.5;margin:0 0 22px}
+.letter .btn{margin:0 auto}
+@keyframes unfold{from{opacity:0;transform:scaleY(.3)}to{opacity:1;transform:none}}
+details{margin-top:28px;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(174,185,211,.3);border-radius:14px;padding:14px 18px}
+summary{cursor:pointer;font-weight:800;color:var(--gold2);min-height:28px}
+details ul{margin:12px 0 4px;padding-left:20px}
+details li{margin-bottom:6px}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#ffffff55,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#ffffff44,transparent),radial-gradient(1px 1px at 40% 70%,#ffffff44,transparent),radial-gradient(1px 1px at 85% 60%,#ffffff33,transparent),radial-gradient(1.5px 1.5px at 10% 85%,#e0b65a55,transparent)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes deal{from{opacity:0;transform:translateY(-24px) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 12px 34px rgba(0,0,0,.55)}50%{box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 40px rgba(224,182,90,.9)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.hall,.hall.intro,.hall.game{grid-template-columns:repeat(2,minmax(0,1fr));max-width:270px;row-gap:96px;column-gap:22px}.hall.intro{display:none}.hall.game{margin-bottom:100px}.btns .btn{flex:1 1 100%;max-width:320px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<button class="mute" id="mute" aria-pressed="false" aria-label="Desligar o som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+
+<section class="screen on" id="s-intro">
+  <div class="wrap">
+    <div class="hall intro" aria-hidden="true" id="introHall"></div>
+    <h1>As Quatro Portas</h1>
+    <p class="lead">Quatro portas trancadas. Cada uma guarda uma virtude. As chaves estão escondidas em situações do dia a dia.</p>
+    <p class="lead">Leiam cada situação e descubram qual porta ela abre. Cada porta precisa de 3 chaves.</p>
+    <p class="muted">Como vocês vão jogar?</p>
+    <div class="btns">
+      <button class="btn" id="goAll">GRUPO TODO</button>
+      <button class="btn ghost" id="goSolo">INDIVIDUAL</button>
+      <button class="btn ghost" id="goTeams">DOIS TIMES</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-game" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="top"><span id="cardNum"></span><div class="score" id="score" hidden><span id="tA">Time A: 0</span><span id="tB">Time B: 0</span></div></div>
+    <div class="cardx" id="card" aria-live="polite"><small id="cardTag">SITUAÇÃO</small><span id="cardTxt"></span></div>
+    <p class="ask" id="askTxt">Qual porta essa situação abre?</p>
+    <div class="fb" id="fb" role="status"></div>
+    <div class="hall game" id="hall"></div>
+  </div>
+</section>
+
+<section class="screen final" id="s-end">
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="trophy" aria-hidden="true">★</p>
+    <h1>Missão cumprida!</h1>
+    <p class="winner" id="finalScore" hidden></p>
+    <p class="lead" id="endMsg"></p>
+    <div class="hall endhall" id="endHall" aria-hidden="true"></div>
+    <div class="btns" style="margin-top:8px"><button class="btn" id="again">JOGAR DE NOVO</button></div>
+  </div>
+</section>
+
+<div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="lTitle">
+  <div class="letter" id="letter"><div class="seal" id="lSeal" aria-hidden="true"></div><h3 id="lTitle"></h3><p id="lMsg"></p><button class="btn" id="lGo" type="button">CONTINUAR</button></div>
+</div>
+<script>
+{
+const D=[
+ {n:"HUMILDADE",s:"olhar para si com honestidade",m:"Olhar para si com honestidade pede coragem. Quem admite o que ainda não sabe sempre descobre algo novo."},
+ {n:"ABNEGAÇÃO",s:"colocar o outro na frente, por escolha",m:"Cada vez que você escolhe cuidar de alguém, o dia dessa pessoa fica mais leve. E o seu também."},
+ {n:"INDIVIDUAÇÃO",s:"ser você de verdade, mesmo no grupo",m:"O grupo fica mais interessante quando cada um aparece de verdade. Você não precisa caber em nenhum molde para pertencer."},
+ {n:"PERDÃO",s:"soltar a mágoa, com os outros e consigo",m:"Soltar a mágoa não apaga o que aconteceu, mas tira um peso das suas costas. Isso vale para os outros e para você mesmo."}
+];
+const CARDS=[
+ ["Na hora de montar a playlist da festa da turma, alguém sugere uma ideia melhor que a sua, e você topa usar a dela.",[0],"Reconhecer que a ideia do outro é melhor, sem precisar ganhar."],
+ ["Você explicou errado o caminho para o seu primo e volta para corrigir, mesmo ficando sem graça.",[0],"Admitir o próprio erro e corrigir, mesmo sem graça."],
+ ["Alguém critica o vídeo que você postou e, em vez de se defender na hora, você pensa se a pessoa tem razão.",[0],"Olhar para a crítica com honestidade, em vez de se defender."],
+ ["Você troca de lugar na van porque o colega está passando mal.",[1],"Abrir mão do próprio conforto pelo colega."],
+ ["Você queria ver sua série, mas deixa sua irmã escolher o filme porque o dia dela foi difícil.",[1],"Deixar de lado a própria vontade pelo que a irmã precisa."],
+ ["Você chama para o seu time o colega que sempre fica de fora, mesmo sabendo que o time pode perder.",[1],"Colocar o colega na frente da vitória do time."],
+ ["Você curte uma música que ninguém do grupo gosta e não finge que não curte.",[2],"Não esconder o próprio gosto para ser aceito."],
+ ["Todo mundo muda a foto de perfil por causa de uma trend. Você não está a fim e mantém a sua.",[2],"Fazer a própria escolha, mesmo quando todo mundo faz igual."],
+ ["Você deixa de topar tudo o que o grupo propõe só para agradar.",[2],"Deixar de agir só para agradar o grupo."],
+ ["Seu irmão quebrou seu fone sem querer e pediu desculpa. Você ainda fica chateado, mas não deixa isso estragar o fim de semana.",[3],"Não alimentar a raiva por algo que já passou."],
+ ["Você foi mal na apresentação. No dia seguinte, em vez de ficar se cobrando, se trata com carinho e pensa no que pode fazer diferente.",[3],"Perdoar a si mesmo e seguir aprendendo."],
+ ["Um colega com quem você brigou fala com você no recreio. Vocês não são mais próximos, mas você responde sem guardar raiva.",[3],"Soltar a raiva, mesmo sem voltar a ser amigo."],
+ ["Você admite na frente da turma que errou com um amigo.",[0,2],"Admitir o erro (Humildade) e não se esconder atrás do que a turma vai pensar (Individuação)."],
+ ["Um colega pede desculpa por uma piada que te magoou. Você aceita e ainda ajuda ele a estudar para a prova.",[3,1],"Soltar a mágoa (Perdão) e ainda cuidar do colega (Abnegação)."],
+ ["Você prometeu ajudar seu pai e esqueceu. Admite que falhou e, depois, se permite seguir em frente sem ficar se culpando.",[0,3],"Admitir a falha (Humildade) e deixar a culpa ir embora (Perdão)."]
+];
+const NEED=3,TOTAL=NEED*4;
+let deck=[],keys=[0,0,0,0],mode='all',turn=0,pts=[0,0],busy=false,sound=true,ac=null,round=0;
+const $=id=>document.getElementById(id);
+const lockSvg='<svg class="lock" viewBox="0 0 60 70" aria-hidden="true"><path class="shackle" d="M16 32 V20 a14 14 0 0 1 28 0 V32" fill="none" stroke="#e0b65a" stroke-width="6" stroke-linecap="round"/><rect x="8" y="30" width="44" height="36" rx="7" fill="#e0b65a"/><rect x="8" y="30" width="44" height="10" rx="5" fill="#fff0c2" opacity=".5"/><circle cx="30" cy="46" r="5" fill="#3b2a08"/><rect x="28" y="48" width="4" height="10" rx="2" fill="#3b2a08"/></svg>';
+const doorHtml=(i,el)=>`<${el} class="door" data-i="${i}"${el==='button'?' type="button"':''}><span class="frame"><span class="light"></span><span class="leaf">${lockSvg}</span></span><span class="keys">${'<i></i>'.repeat(NEED)}</span><span class="dname">${D[i].n}<span class="dsub">${D[i].s}</span></span></${el}>`;
+$('introHall').innerHTML=D.map((d,i)=>doorHtml(i,'div')).join('');
+$('hall').innerHTML=D.map((d,i)=>doorHtml(i,'button')).join('');
+
+function tone(f,d,t=0,type='sine',vol=.08){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+const sClick=()=>tone(660,.12,0,'triangle',.05);
+const sKey=()=>{tone(784,.18,0,'sine',.06);tone(1047,.3,.1,'sine',.06)};
+const sHm=()=>{tone(392,.25,0,'triangle',.06);tone(440,.3,.14,'triangle',.06)};
+const sOpen=()=>{tone(523,.3);tone(659,.3,.12);tone(784,.5,.24)};
+const sFinal=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,1.2,i*.15,'sine',.06))};
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const doorEl=i=>document.querySelector(`#hall .door[data-i="${i}"]`);
+const nm=i=>D[i].n.charAt(0)+D[i].n.slice(1).toLowerCase();
+const names=list=>list.map(nm).join(' e ');
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const solo=()=>mode==='solo',teams=()=>mode==='teams';
+const got=()=>keys.reduce((a,k)=>a+Math.min(k,NEED),0);
+
+function drawKeys(){
+  document.querySelectorAll('#hall .door').forEach(b=>{
+    const i=+b.dataset.i;
+    b.querySelectorAll('.keys i').forEach((k,n)=>k.classList.toggle('on',n<keys[i]));
+    b.classList.toggle('full',keys[i]>=NEED);
+    b.setAttribute('aria-label',`Porta ${D[i].n}, ${D[i].s}. ${Math.min(keys[i],NEED)} de ${NEED} chaves.`);
+  });
+}
+function drawScore(){
+  $('score').hidden=!teams();
+  $('tA').textContent='Time A: '+pts[0];$('tB').textContent='Time B: '+pts[1];
+  $('tA').classList.toggle('turn',teams()&&turn===0);$('tB').classList.toggle('turn',teams()&&turn===1);
+}
+function setDoors(on){document.querySelectorAll('#hall .door').forEach(b=>b.disabled=!on||keys[+b.dataset.i]>=NEED)}
+function deal(){
+  busy=false;
+  deck=deck.filter(c=>c[1].some(x=>keys[x]<NEED));
+  if(keys.every(k=>k>=NEED)||!deck.length){finish();return}
+  const c=deck[0];round++;
+  $('cardNum').textContent=`Chaves: ${got()} de ${TOTAL}`;
+  $('cardTag').textContent=teams()?`VEZ DO TIME ${turn?'B':'A'}`:(c.back?'ESSA SITUAÇÃO VOLTOU':'SITUAÇÃO');
+  $('cardTxt').textContent=c[0];
+  const cd=$('card');cd.classList.remove('in');void cd.offsetWidth;cd.classList.add('in');
+  $('askTxt').textContent=solo()?'Qual porta você acha que essa situação abre?':'Qual porta essa situação abre?';
+  $('askTxt').hidden=false;$('fb').className='fb';$('fb').textContent='';
+  setDoors(true);drawScore();
+}
+let toOpen=-1;
+function fbShow(head,lines){
+  const f=$('fb');f.textContent='';
+  f.append(el('div','head',head));
+  lines.forEach(t=>f.append(el('p',null,t)));
+  const row=el('div','btns');const b=el('button','btn',toOpen>=0?'ABRIR A PORTA':'PRÓXIMA SITUAÇÃO');b.type='button';b.addEventListener('click',toOpen>=0?openDoor:next);row.append(b);
+  f.append(row);f.className='fb on';
+  setTimeout(()=>b.focus(),60);
+}
+function next(){sClick();if(teams())turn=1-turn;deal()}
+function openDoor(){
+  const i=toOpen;toOpen=-1;sOpen();
+  $('fb').className='fb';
+  const d=doorEl(i);d.classList.add('open');d.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>{
+    $('lSeal').textContent=D[i].n.charAt(0);
+    $('lTitle').textContent=`A porta ${nm(i)} se abriu!`;
+    $('lMsg').textContent=D[i].m;
+    $('lGo').textContent=keys.every(k=>k>=NEED)?'VER O FINAL':'CONTINUAR';
+    $('panel').classList.add('on');setTimeout(()=>$('lGo').focus(),60);
+  },1400);
+}
+$('lGo').addEventListener('click',()=>{$('panel').classList.remove('on');next()});
+$('hall').addEventListener('click',e=>{
+  const b=e.target.closest('.door');if(!b||b.disabled||busy)return;
+  busy=true;setDoors(false);$('askTxt').hidden=true;
+  const i=+b.dataset.i,c=deck.shift(),ok=c[1];
+  ok.filter(x=>keys[x]<NEED).forEach(x=>{const d=doorEl(x);d.classList.remove('pick');void d.offsetWidth;d.classList.add('pick')});
+  if(ok.includes(i)){
+    keys[i]++;if(teams())pts[turn]++;
+    if(keys[i]===NEED)toOpen=i;
+    drawKeys();drawScore();sKey();
+    const other=ok.filter(x=>x!==i);
+    const lines=[c[2]];
+    if(other.length)lines.push(`Essa situação também abre a porta ${names(other)}.`);
+    if(toOpen>=0)lines.push(`A porta ${nm(i)} tem as 3 chaves!`);
+    fbShow(`${solo()?'Você acertou':'Acertaram'}! Chave para a porta ${nm(i)}.`,lines);
+  }else{
+    sHm();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');
+    c.back=true;deck.push(c);
+    const live=ok.filter(x=>keys[x]<NEED);
+    fbShow(`Essa situação abre a porta ${names(live.length?live:ok)}.`,[c[2],solo()?`O que fez você pensar na porta ${nm(i)}? Essa situação volta mais tarde para você tentar de novo.`:`O que fez vocês pensarem na porta ${nm(i)}? Essa situação volta mais tarde para tentarem de novo.`]);
+  }
+  $('cardNum').textContent=`Chaves: ${got()} de ${TOTAL}`;
+});
+function start(m){
+  sClick();mode=m;turn=0;toOpen=-1;pts=[0,0];keys=[0,0,0,0];round=0;
+  deck=shuffle(CARDS).map(c=>{const x=c.slice();x.back=false;return x});
+  document.querySelectorAll('#hall .door').forEach(d=>d.classList.remove('open','full'));
+  drawKeys();show('s-game');deal();
+}
+$('endHall').innerHTML=D.map((d,i)=>doorHtml(i,'div')).join('');
+document.querySelectorAll('#endHall .door').forEach(d=>d.classList.add('full','open'));
+function confetti(){
+  const cv=$('confetti');if(!cv||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ctx=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+  const cols=['#e0b65a','#fff0c2','#9fe3c8','#ffc2ad','#8fb4ff','#ffffff'];
+  const ps=Array.from({length:160},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  const t0=performance.now();
+  (function f(t){
+    ctx.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore()});
+    if(t-t0<4500)requestAnimationFrame(f);else ctx.clearRect(0,0,W,H);
+  })(t0);
+}
+const sFanfare=()=>{[[523,0],[659,.15],[784,.3],[1047,.45],[784,.7],[1047,.85]].forEach(([f,t])=>tone(f,.5,t,'triangle',.07));[523,659,784,1047].forEach(f=>tone(f,1.6,1.05,'sine',.05))};
+function finish(){
+  setDoors(false);
+  document.querySelectorAll('#hall .door').forEach(d=>d.classList.add('full','open'));
+  $('endMsg').textContent=solo()?'Você encontrou todas as chaves e abriu as quatro portas! Agora essas virtudes vão junto com você para fora do jogo.':'Vocês encontraram todas as chaves e abriram as quatro portas! Agora essas virtudes vão junto com vocês para fora do jogo.';
+  const fs=$('finalScore');
+  if(teams()){fs.hidden=false;fs.textContent=pts[0]===pts[1]?`Deu empate: ${pts[0]} a ${pts[1]}!`:`Time ${pts[0]>pts[1]?'A':'B'} venceu: ${Math.max(...pts)} a ${Math.min(...pts)}!`}else fs.hidden=true;
+  setTimeout(()=>{show('s-end');sFanfare();confetti()},300);
+}
+$('goAll').addEventListener('click',()=>start('all'));
+$('goSolo').addEventListener('click',()=>start('solo'));
+$('goTeams').addEventListener('click',()=>start('teams'));
+$('again').addEventListener('click',()=>{sClick();show('s-intro')});
+$('mute').addEventListener('click',()=>{sound=!sound;$('mute').setAttribute('aria-pressed',String(!sound));$('mute').setAttribute('aria-label',sound?'Desligar o som':'Ligar o som')});
+}
+</script>
+</body>
+</html>
