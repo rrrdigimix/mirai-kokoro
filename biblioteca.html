@@ -1741,7 +1741,7 @@ function renderizarVitrineVirtudes() {
       const qtd2 = contarMateriaisVirtudeEncontro(state.idade, v, "2");
       const total = qtd1 + qtd2;
       return `<button type="button" class="virtudeCard virtue-showcase-card${total ? "" : " empty-virtue"}" data-virtude="${escapeHtml(v)}">
-        <span class="virtue-card-cover" aria-hidden="true"><img src="./virtude-capa-${slug(v)}.webp" width="800" height="450" loading="lazy" decoding="async" alt="">${v === "Individuação" ? "" : `<span class="virtue-cover-name${v.length > 18 ? " virtue-cover-name-long" : ""}">${escapeHtml(v)}</span>`}</span>
+        <span class="virtue-card-cover" aria-hidden="true"><img src="./virtude-capa-${slug(v)}.webp${v === "Individuação" ? "?v=fonte-unificada-20261209" : ""}" width="800" height="450" loading="lazy" decoding="async" alt=""><span class="virtue-cover-name${v.length > 18 ? " virtue-cover-name-long" : ""}">${escapeHtml(v)}</span></span>
         <span class="virtue-card-body"><span class="virtue-card-eyebrow">VIRTUDES · ${escapeHtml(state.idade)}</span><span class="virtue-card-title">${escapeHtml(v)}</span><span class="virtue-card-meaning">${escapeHtml(significadoVirtudes[v])}</span><span class="virtue-card-meta-line">Encontro 1: ${qtd1} · Encontro 2: ${qtd2}</span><span class="virtue-card-footer"><span>${total ? "Abrir encontros e materiais" : "Ver estrutura dos encontros"}</span><span aria-hidden="true">→</span></span></span></button>`;
     }).join("");
 
